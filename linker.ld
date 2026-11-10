@@ -1,12 +1,20 @@
+/* ─────────────────────────────────────────────────────────────
+ * MEMORY MAP
+ * ───────────────────────────────────────────────────────────── */
 MEMORY
 {
-    /* Only the first 8KB of flash belongs to us.
-        The linker will error if we try to exceed this limit. */
+    /*
+     * Only the first 8KB of flash belongs to us.
+     * The linker will error if we try to exceed this limit. 
+     */
     FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 8K
 
     /* Entire SRAM ( 20 KB ) */
     SRAM (rwx) : ORIGIN = 0x20000000, LENGTH = 20K
 }
+
+
+
 
 /*
  * __stack_top : the initial value of the Main Stack Pointer.
@@ -20,6 +28,9 @@ MEMORY
  */
 
 __stack_top = ORIGIN(SRAM) + LENGTH(SRAM);
+
+
+
 
 /*
  * OUTPUT SECTIONS
@@ -35,8 +46,7 @@ SECTIONS
      *
      * Place the vector table at the start of the Flash and keep all 
      * sections even if there is no explicit references to it.
-     *
-      ───────────────────────────────────────────────────────────── */
+     * ───────────────────────────────────────────────────────────── */
     .isr_vector :
     {
         KEEP(*(.isr_vector))
@@ -46,7 +56,7 @@ SECTIONS
     /* ─────────────────────────────────────────────────────────────
      * .text - Executable code and read-only data
      *  Both VMA and the LMA are in FLASH ( code runs directly from flash ).
-     */
+     * ───────────────────────────────────────────────────────────── */
     .text :
     {
         *(.text)        /* All regular code sections */
@@ -72,6 +82,7 @@ SECTIONS
         __fini_array_start = .;
         KEEP(*(.fini_array*))
         __fini_array_end = .;
+
     } > FLASH
 
     /*
@@ -108,7 +119,7 @@ SECTIONS
      * Only a VMA exists (in SRAM). There are no initial values to
      * store in flash because they are all zero by C++ standard.
      * startup.s zeros this entire region before calling main().
-     ───────────────────────────────────────────────────────────── */
+     * ───────────────────────────────────────────────────────────── */
     .bss :
     {
         __bss_start = .;
@@ -122,7 +133,7 @@ SECTIONS
      * Discard C++ exception handling tables.
      * We compile with -fno-exceptions, so these are generated but
      * empty. Discarding them keeps the flash image lean.
-     ───────────────────────────────────────────────────────────── */
+     * ───────────────────────────────────────────────────────────── */
     /DISCARD/ :
     {
         *(.ARM.exidx*)
