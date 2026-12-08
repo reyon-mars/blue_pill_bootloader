@@ -1,6 +1,12 @@
-@ =================================================================
-@ startup.s - ARM Cortex-M3 startup for STM32F103 Bootloader
-@ =================================================================
+@***********************************************************************
+@             ____ _____  _    ____ _____ _   _ ____                   *
+@            / ___|_   _|/ \  |  _ \_   _| | | |  _ \                  *
+@            \___ \ | | / _ \ | |_) || | | | | | |_) |                 *
+@             ___) || |/ ___ \|  _ < | | | |_| |  __/                  *
+@            |____/ |_/_/   \_\_| \_\|_|  \___/|_|                     *
+@                                                                      *
+@            STM32F103 Cortex-M3 bootloader startup.                   *
+@***********************************************************************
 
 @ Unified ARM/Thumb2 syntax; no ambiguous mnemonics
 .syntax unified
@@ -10,7 +16,6 @@
 
 @ Emit Thumb2 instructions ( Cortex-M has no ARM mode )
 .thumb
-
 
 @ External symbols defined in linker.ld - referenced here
 .extern main
@@ -29,7 +34,7 @@
 @ This section is placed at 0x08000000 by the linker script.
 @ The Cortex-M3 hardware reads it on every reset.
 @
-@ [0] - The first entry of the vector table is not a Handler !
+@ [0] - The first entry of the vector table is not a Handler!
 @ The hardware loads this value directly into the MSP register
 @ (Main Stack Pointer). It is the initial stack address, not a 
 @ function pointer.
@@ -46,36 +51,32 @@
 .section .isr_vector, "a" , %progbits
 
 vector_table:
-    
     @ ──────────────────────────────────────────────────────────────
     @ ARM Cortex-M3 Core Exception Vectors ( indices 0-15 )
     @ These are defined by the ARM architecture, not by ST.
     @ ──────────────────────────────────────────────────────────────
-
-    .word __stack_top       @ [0] Initial Main Stack Pointer value ( not a handler! )
-    .word Reset_Handler     @ [1] Reset: first code after power-on
-    .word NMI_Handler       @ [2] Non-Maskable Interrupt ( cannot be disabled )
-    .word HardFault_Handler @ [3] All fault types if no specific handler
-    .word MemManage_Handler @ [4] Memory Protection Unit violation
-    .word BusFault_Handler  @ [5] Bus Error ( bad memory access address )
-    .word UsageFault_Handler@ [6] Undefined instruction, bad alignment, etc.
-    .word 0                 @ [7] Reserved by ARM 
-    .word 0                 @ [8] Reserved
-    .word 0                 @ [9] Reserved
-    .word 0                 @ [10] Reserved
-    .word SVC_Handler       @ [11] Supervisor Call ( SVC instruction )
-    .word DebugMon_Handler  @ [12] Debug Monitor breakpoints
-    .word 0                 @ [13] Reserved
-    .word PendSV_Handler    @ [14] Pendable service request (RTOS Context Switch)
-    .word SysTick_Handler   @ [15] System tick timer
+    .word __stack_top           @ [0] Initial Main Stack Pointer value ( not a handler! )
+    .word Reset_Handler         @ [1] Reset: first code after power-on
+    .word NMI_Handler           @ [2] Non-Maskable Interrupt ( cannot be disabled )
+    .word HardFault_Handler     @ [3] All fault types if no specific handler
+    .word MemManage_Handler     @ [4] Memory Protection Unit violation
+    .word BusFault_Handler      @ [5] Bus Error ( bad memory access address )
+    .word UsageFault_Handler    @ [6] Undefined instruction, bad alignment, etc.
+    .word 0                     @ [7] Reserved by ARM 
+    .word 0                     @ [8] Reserved
+    .word 0                     @ [9] Reserved
+    .word 0                     @ [10] Reserved
+    .word SVC_Handler           @ [11] Supervisor Call ( SVC instruction )
+    .word DebugMon_Handler      @ [12] Debug Monitor breakpoints
+    .word 0                     @ [13] Reserved
+    .word PendSV_Handler        @ [14] Pendable service request (RTOS Context Switch)
+    .word SysTick_Handler       @ [15] System tick timer
 
     @ ──────────────────────────────────────────────────────────────
     @ STM32F103 Peripheral Interrupt Vectors (IRQ0-IRQ42)
     @ Index = 16 + IRQ_number.
-    @ We only override USB_LP_CAN_RX0 (IRQ20, index 36) in usb.cpp
-    @ All others remain as Default_Handler.
+    @ All interrupt handlers have been aliased as Default_Handler.
     @ ──────────────────────────────────────────────────────────────
-
     .word WWDG_IRQHandler           @ [16] IRQ0: Window Watchdog
     .word PVD_IRQHandler            @ [17] IRQ1: Power Voltage Detector
     .word TAMPER_IRQHandler         @ [18] IRQ2: Tamper
@@ -125,10 +126,9 @@ vector_table:
 @
 @ Entered immediately after power-on or reset. At this Point:
 @ -> MSP is already loaded from vector_table[0] by hardware
-@ -> SRAM contains random garbage ( no .data, no .bss initialized )
+@ -> SRAM contains random garbage (no .data, no .bss initialized)
 @ -> No C++ runtime exists
 @ =================================================================
-
 
 @ "ax" = Tell the assembler that the section is allocatable and executable
 .section .text.Reset_Handler, "ax", %progbits
@@ -245,7 +245,7 @@ Reset_Handler:
     @ ─────────────────────────────────────────────────────────────
     @ STEP 6: Catch a returned main()
     @
-    @ A correct bootloader's main() never returns. If it does (due 
+    @ The bootloader's main() should never returns. If it does (due 
     @ to a bug), branching into random memory would cause a crash
     @ that is nearly impossible to debug. Instead, we hang here.
     @ A debugger will show the PC stuck at this address, which 
