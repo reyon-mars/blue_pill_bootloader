@@ -155,11 +155,25 @@ constexpr u16 pma_count_rx_encode(u16 byte_size, PMA_BLSIZE_t block_size)
 	return static_cast<u16>((num_blocks & 0x1FU) << 10);
 }
 
-// ============================================================================
-// Read/Write one 16-bit slot in PMA, given its LOCAL OFFSET (0 - 511).
-// ============================================================================
-void pma_write_word(u32 local_offset, u16 value);
-u16 pma_read_word(u32 local_offset);
+// =================================================================
+// pma_write_word()
+//
+// Writes 16-bit to the USB Packet Memory Area at local_offset.
+// =================================================================
+constexpr void pma_write_word(u32 local_offset, u16 value)
+{
+	USB_PMA[local_offset >> 1].data = value;
+}
+
+// =================================================================
+// pma_read_word()
+//
+// Writes 16-bit to the USB Packet Memory Area at local_offset.
+// =================================================================
+[[nodiscard]] constexpr u16 pma_read_word(u32 local_offset)
+{
+	return USB_PMA[local_offset >> 1].data;
+}
 
 // ============================================================================
 // Copy a contiguous buffer of 16-bit words into PMA starting at a given LOCAL
