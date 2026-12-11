@@ -12,7 +12,7 @@
 // 0. Set upon receiving the first valid SETUP transaction and remains
 // true until explicitly cleared by firmware.
 // =================================================================
-volatile bool g_usb_setup_seen = false;
+volatile bool g_usb_setup_seen{false};
 
 namespace
 {
@@ -32,7 +32,6 @@ namespace
 	// =================================================================
 	inline void reset_endpoints()
 	{
-
 		// ───────────────────────────────────────────────────────────────
 		// Set the BTABLE base to PMA-local offset 0. The USB peripheral
 		// interprets BTABLE using its PMA-local addressing convention,
@@ -94,12 +93,12 @@ namespace
 	{
 
 		// Read EPnR state exactly once.
-		const u16 read_state = USB->EPnR[static_cast<size_t>(ep_num)].value;
+		const u16 read_state{USB->EPnR[static_cast<size_t>(ep_num)].value};
 
 		// Preserve the ordinary read/write fields by copying their values
 		// from the read_state. These fields are not modified by this function.
-		const u16 preserved =
-			read_state & (USB_EPnR_bits::EP_TYPE_MASK | USB_EPnR_bits::EP_KIND | USB_EPnR_bits::EA_MASK);
+		const u16 preserved{static_cast<u16>(
+			read_state & (USB_EPnR_bits::EP_TYPE_MASK | USB_EPnR_bits::EP_KIND | USB_EPnR_bits::EA_MASK))};
 
 		// Write-1 to CTR_TX to preserve its status; leave CTR_RX as 0 to
 		// clear it (rc_w0).
@@ -117,16 +116,14 @@ namespace
 // =================================================================
 extern "C" void USB_LP_CAN_RX0_IRQHandler()
 {
-
 	// Read the current state of the Interrupt Status Register
-	const u16 istr = USB->ISTR;
+	const u16 istr  {USB->ISTR};
 
 	// ───────────────────────────────────────────────────────────────
 	// USB BUS RESET Condition
 	// ───────────────────────────────────────────────────────────────
 	if (istr & USB_ISTR_bits::RESET)
 	{
-
 		// Clear the RESET interrupt flag in ISTR
 		USB->ISTR = ~(USB_ISTR_bits::RESET);
 		// Re-Initialize all endpoint registers and states
@@ -139,15 +136,13 @@ extern "C" void USB_LP_CAN_RX0_IRQHandler()
 	// ───────────────────────────────────────────────────────────────
 	if (istr & USB_ISTR_bits::CTR)
 	{
-
 		// Mask out bits[3:0] to identify which endpoint number
 		// triggered the interrupt
-		const u16 ep_id = istr & USB_ISTR_bits::EP_ID_MASK;
+		const u16 ep_id {static_cast<u16>(istr & USB_ISTR_bits::EP_ID_MASK)};
 
 		// Process transfers targeting Control Endpoint 0
 		if (ep_id == 0)
 		{
-
 			// Check if the endpoint register indicates an incoming
 			// 8-byte SETUP transaction from the host
 			if (USB->EPnR[0].value & USB_EPnR_bits::SETUP)
