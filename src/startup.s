@@ -1,12 +1,12 @@
-@***********************************************************************
-@             ____ _____  _    ____ _____ _   _ ____                   *
-@            / ___|_   _|/ \  |  _ \_   _| | | |  _ \                  *
-@            \___ \ | | / _ \ | |_) || | | | | | |_) |                 *
-@             ___) || |/ ___ \|  _ < | | | |_| |  __/                  *
-@            |____/ |_/_/   \_\_| \_\|_|  \___/|_|                     *
-@                                                                      *
-@            STM32F103 Cortex-M3 bootloader startup.                   *
-@***********************************************************************
+@************************************************************************
+@              ____ _____  _    ____ _____ _   _ ____                   *
+@             / ___|_   _|/ \  |  _ \_   _| | | |  _ \                  *
+@             \___ \ | | / _ \ | |_) || | | | | | |_) |                 *
+@              ___) || |/ ___ \|  _ < | | | |_| |  __/                  *
+@             |____/ |_/_/   \_\_| \_\|_|  \___/|_|                     *
+@                                                                       *
+@                STM32F103C8T6 startup bootloader                       *
+@************************************************************************
 
 @ Unified ARM/Thumb2 syntax; no ambiguous mnemonics
 .syntax unified
@@ -44,7 +44,6 @@
 @ which is the Thumb bit. The CPU jumps to this address after 
 @ every power-on/reset.
 @ =================================================================
-
 
 @ "a" = allocated section (takes space in the flash image)
 @ "%progbits" = contains data (vs %nobits for .bss)
@@ -203,7 +202,6 @@ Reset_Handler:
     str     r2, [r0], #4        @ Store 0 at current address, advance by 4
     b       .L_bss_zero         @ Start over again
 .L_bss_zero_done:
-
     
     @ ─────────────────────────────────────────────────────────────
     @ STEP 4: Call C++ global constructors
@@ -253,7 +251,6 @@ Reset_Handler:
     @ ─────────────────────────────────────────────────────────────
 .L_hang:
     b       .L_hang
-
 
     @ ─────────────────────────────────────────────────────────────
     @ The assembler directive .size Reset_Handler, . - Reset_Handler
